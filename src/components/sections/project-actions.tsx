@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, GitBranch } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Project } from "@/types/project";
+
+export function ProjectActions({
+  project,
+  detail = false,
+}: {
+  project: Project;
+  detail?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {!detail && (
+        <Button asChild variant={project.featured ? "default" : "outline"}>
+          <Link
+            href={`/projects/${project.slug}`}
+            aria-label={`View details for ${project.title}`}
+          >
+            View details <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      )}
+      {project.repository && (
+        <Button
+          asChild
+          variant={detail && !project.demo ? "default" : "outline"}
+        >
+          <a
+            href={project.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} GitHub repository`}
+          >
+            <GitBranch aria-hidden="true" /> GitHub
+          </a>
+        </Button>
+      )}
+      {project.demo && (
+        <Button asChild variant={detail ? "default" : "ghost"}>
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} live demo`}
+          >
+            Live demo <ArrowUpRight aria-hidden="true" />
+          </a>
+        </Button>
+      )}
+    </div>
+  );
+}

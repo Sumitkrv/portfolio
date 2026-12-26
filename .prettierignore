@@ -1,0 +1,4 @@
+/.next/
+/.verification/
+/package-lock.json
+/next-env.d.ts
