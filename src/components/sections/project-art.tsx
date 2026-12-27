@@ -1,41 +1,63 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProjectScreenshot } from "@/types/project";
 
 const imageSizes = {
-  card: "(max-width: 63.99rem) 90vw, (max-width: 75rem) 52vw, 37rem",
-  cover: "(max-width: 75rem) 92vw, 68rem",
-  gallery: "(max-width: 47.99rem) 92vw, 42rem",
+  card: "(max-width: 63.99rem) 90vw, (max-width: 79rem) 51vw, 39rem",
+  cover: "(max-width: 55.99rem) 89vw, (max-width: 79rem) 44vw, 35rem",
+  gallery: "(max-width: 49rem) 90vw, 44rem",
 } as const;
 
 export function ProjectArt({
   screenshot,
   variant = "cover",
   projectSlug,
+  preview,
 }: {
   screenshot: ProjectScreenshot;
   variant?: keyof typeof imageSizes;
   projectSlug?: string;
+  preview?: { href: string; label: string };
 }) {
+  const image = (
+    <Image
+      src={screenshot.src}
+      alt={screenshot.alt}
+      width={screenshot.width}
+      height={screenshot.height}
+      sizes={imageSizes[variant]}
+      loading={variant === "cover" ? "eager" : "lazy"}
+      fetchPriority={variant === "cover" ? "high" : undefined}
+      className="project-image"
+    />
+  );
+
   return (
     <figure
       className={cn("project-preview", `project-preview-${variant}`)}
       data-project={projectSlug}
     >
       <div className="project-image-frame">
-        <Image
-          src={screenshot.src}
-          alt={screenshot.alt}
-          width={screenshot.width}
-          height={screenshot.height}
-          sizes={imageSizes[variant]}
-          className="project-image"
-        />
+        {preview ? (
+          <Link
+            href={preview.href}
+            prefetch={false}
+            aria-label={preview.label}
+            className="project-preview-link"
+          >
+            {image}
+            <span aria-hidden="true" className="project-preview-arrow">
+              <ArrowUpRight className="size-4" />
+            </span>
+          </Link>
+        ) : (
+          image
+        )}
       </div>
       {screenshot.caption && (
-        <figcaption
-          className={variant === "card" ? "sr-only" : "project-preview-caption"}
-        >
+        <figcaption className="project-preview-caption">
           {screenshot.caption}
         </figcaption>
       )}

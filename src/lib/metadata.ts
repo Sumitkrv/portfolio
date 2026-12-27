@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { portfolio } from "@/data/portfolio";
 import { absoluteSiteUrl, canIndex } from "@/lib/site";
 
-export const homeTitle = `${portfolio.name} | ${portfolio.title}, Class of ${portfolio.graduation}`;
+export const homeTitle = `${portfolio.name} | ${portfolio.title} · ${portfolio.institutionShort} ${portfolio.graduation}`;
 export const siteRobots: Metadata["robots"] = canIndex
   ? { index: true, follow: true, "max-image-preview": "large" }
   : { index: false, follow: false };
@@ -43,7 +43,7 @@ export function pageMetadata({
       description,
       url,
       type: path === "/" ? "profile" : "website",
-      locale: "en_US",
+      locale: "en_IN",
       siteName: portfolio.name,
       images,
     },

@@ -1,17 +1,36 @@
 export const internship = {
   organization: "Staqo Software Pvt. Ltd.",
-  period: "Jun 2026 – Jul 2026",
   title: "Web Development Intern",
-  product: "Presence360 · Employee management application",
+  location: "Noida",
+  period: {
+    start: { label: "Jun 2026", dateTime: "2026-06" },
+    end: { label: "Jul 2026", dateTime: "2026-07" },
+  },
+  product: {
+    name: "Presence360",
+    description: "Employee management platform",
+  },
+  modules: [
+    {
+      name: "My Idea",
+      contribution: "Developed four pages for submitting and validating ideas.",
+    },
+    {
+      name: "Meeting Scheduler",
+      contribution: "Integrated REST APIs with Axios.",
+    },
+    {
+      name: "Configuration Settings",
+      contribution: "Developed settings interfaces for employee management.",
+    },
+  ],
   contributions: [
-    "Developed the My Idea module and contributed to Meeting Scheduler and Configuration Settings.",
-    "Built user-friendly interfaces with Next.js, JavaScript, and Tailwind CSS.",
-    "Integrated REST APIs using Axios and implemented image uploads with Amazon S3.",
-    "Worked on form validation, pagination, search, and filtering.",
+    "Built frontend components for form submission and input validation.",
+    "Implemented image uploads using Amazon S3.",
+    "Implemented pagination, debounced search, and filtering.",
   ],
   stack: [
     "Next.js",
-    "React",
     "JavaScript",
     "Tailwind CSS",
     "REST APIs",

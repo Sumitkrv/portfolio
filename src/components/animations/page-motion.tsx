@@ -1,58 +1,41 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { inView } from "motion";
-import { animate } from "motion/mini";
 
 export function PageMotion() {
-  const pathname = usePathname();
-
   useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    let stopAnimations: (() => void) | undefined;
+    const elements = document.querySelectorAll('[data-reveal="viewport"]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-reveal-active", "");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -16px 0px" },
+    );
 
-    function syncMotion() {
-      stopAnimations?.();
-      if (preference.matches) return;
-
-      const animations: ReturnType<typeof animate>[] = [];
-      function reveal(element: Element) {
-        const distance =
-          element.getAttribute("data-reveal") === "entrance" ? 12 : 8;
-        animations.push(
-          animate(
-            element,
-            {
-              opacity: [0.85, 1],
-              transform: [`translateY(${distance}px)`, "translateY(0px)"],
-            },
-            {
-              duration: 0.45,
-              delay: Number(element.getAttribute("data-reveal-delay")),
-              ease: "easeOut",
-            },
-          ),
-        );
+    function observeSections() {
+      observer.disconnect();
+      if (!preference.matches) {
+        for (const element of elements) {
+          if (!element.hasAttribute("data-reveal-active"))
+            observer.observe(element);
+        }
       }
-
-      document.querySelectorAll('[data-reveal="entrance"]').forEach(reveal);
-      const stopObserving = inView('[data-reveal="viewport"]', reveal, {
-        amount: 0.12,
-      });
-      stopAnimations = () => {
-        stopObserving();
-        animations.forEach((animation) => animation.cancel());
-      };
     }
 
-    syncMotion();
-    preference.addEventListener("change", syncMotion);
+    observeSections();
+    preference.addEventListener("change", observeSections);
     return () => {
-      preference.removeEventListener("change", syncMotion);
-      stopAnimations?.();
+      preference.removeEventListener("change", observeSections);
+      observer.disconnect();
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }

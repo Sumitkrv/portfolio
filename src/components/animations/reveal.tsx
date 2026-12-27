@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export function Reveal({
   children,
@@ -15,7 +15,9 @@ export function Reveal({
     <div
       className={className}
       data-reveal={entrance ? "entrance" : "viewport"}
-      data-reveal-delay={delay}
+      style={
+        delay ? ({ "--reveal-delay": `${delay}s` } as CSSProperties) : undefined
+      }
     >
       {children}
     </div>

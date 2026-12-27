@@ -1,3 +1,4 @@
+import { PageMotion } from "@/components/animations/page-motion";
 import { JsonLd } from "@/components/json-ld";
 import { About } from "@/components/sections/about";
 import { Coding } from "@/components/sections/coding";
@@ -18,31 +19,54 @@ export const metadata = pageMetadata({
 
 export default function HomePage() {
   const homeUrl = absoluteSiteUrl("/");
+  const websiteId = absoluteSiteUrl("/#website");
+  const profileId = absoluteSiteUrl("/#profile");
+  const personId = absoluteSiteUrl("/#person");
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    name: homeTitle,
-    description: portfolio.description,
-    ...(homeUrl && { url: homeUrl, "@id": `${homeUrl}#profile` }),
-    mainEntity: {
-      "@type": "Person",
-      ...(homeUrl && { url: homeUrl, "@id": `${homeUrl}#person` }),
-      name: portfolio.name,
-      jobTitle: portfolio.title,
-      description: portfolio.description,
-      affiliation: {
-        "@type": "CollegeOrUniversity",
-        name: portfolio.institution,
-        alternateName: portfolio.institutionShort,
+    "@graph": [
+      ...(websiteId && personId
+        ? [
+            {
+              "@type": "WebSite",
+              "@id": websiteId,
+              url: homeUrl,
+              name: `${portfolio.name}’s software portfolio`,
+              inLanguage: "en-IN",
+              publisher: { "@id": personId },
+            },
+          ]
+        : []),
+      {
+        "@type": "ProfilePage",
+        "@id": profileId,
+        url: homeUrl,
+        name: homeTitle,
+        description: portfolio.description,
+        inLanguage: "en-IN",
+        ...(websiteId && { isPartOf: { "@id": websiteId } }),
+        mainEntity: {
+          "@type": "Person",
+          "@id": personId,
+          url: homeUrl,
+          name: portfolio.name,
+          description: portfolio.description,
+          affiliation: {
+            "@type": "CollegeOrUniversity",
+            name: portfolio.institution,
+            alternateName: portfolio.institutionShort,
+          },
+          knowsAbout: portfolio.primarySkills,
+          sameAs: Object.values(socialLinks),
+        },
       },
-      knowsAbout: portfolio.primarySkills,
-      sameAs: Object.values(socialLinks),
-    },
+    ],
   };
 
   return (
     <>
       <JsonLd data={structuredData} />
+      <PageMotion />
       <Hero resumeHref={resumeHref} />
       <Projects />
       <Experience />

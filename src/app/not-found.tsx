@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <section className="site-shell section-spacing min-h-[52vh]">
+    <section className="site-shell section-spacing">
       <p className="eyebrow mb-4 text-accent-strong">404</p>
       <h1 className="display-heading">Page not found</h1>
       <Button asChild className="mt-7">

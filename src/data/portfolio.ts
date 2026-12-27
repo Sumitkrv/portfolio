@@ -2,20 +2,24 @@ export const portfolio = {
   name: "Sumit Kumar Verma",
   mark: "SKV",
   title: "Software Developer",
-  availability: "Open to entry-level software engineering roles",
-  summary:
-    "I build full-stack web applications with React, Next.js, and Node.js, and use Python for machine learning projects.",
+  availability: "Open to entry-level roles",
   description:
-    "Sumit Kumar Verma is a software developer and NSUT Class of 2027 student. Explore his Staqo internship and projects in full-stack development and machine learning.",
+    "Sumit Kumar Verma is a final-year engineering student at NSUT (2027) and former web development intern at Staqo. View his software projects and resume.",
   email: "sumitkumarverma9650@gmail.com",
   resumeDownloadName: "Sumit-Kumar-Verma-Resume.pdf",
   graduation: "2027",
   institution: "Netaji Subhas University of Technology",
   institutionShort: "NSUT",
+  qualification: "B.Tech",
   degree: "Electronics and Communication Engineering",
-  primarySkills: ["React", "Next.js", "Node.js", "TypeScript", "Python"],
+  primarySkills: ["JavaScript", "TypeScript", "React", "Next.js", "Node.js"],
   solved: "550+",
-  copyright: 2026,
+  hackathon: {
+    name: "Code Cubicle 2.0",
+    result: "Semifinalist",
+    date: "2024-07",
+    label: "Jul 2024",
+  },
 } as const;
 
 export const socialLinks = {

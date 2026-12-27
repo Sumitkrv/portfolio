@@ -1,28 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Download, Menu } from "lucide-react";
+import { ArrowRight, Download, Menu } from "lucide-react";
 import { navigation, portfolio, type SectionId } from "@/data/portfolio";
-import { ScrollProgress } from "@/components/animations/scroll-progress";
-import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+
+const MobileNavigation = dynamic(
+  () =>
+    import("@/components/layout/mobile-navigation").then(
+      (module) => module.MobileNavigation,
+    ),
+  { ssr: false },
+);
+
+function focusSection(id: SectionId) {
+  const target = document.getElementById(id);
+  if (!target) return false;
+  target.focus({ preventScroll: true });
+  requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  return true;
+}
 
 export function Navbar({ resumeHref }: { resumeHref?: string }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [active, setActive] = useState<SectionId>();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuRequested, setMenuRequested] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const homeLink = useRef<HTMLAnchorElement>(null);
   const selectedSection = useRef<SectionId | undefined>(undefined);
+  const focusOnHome = useRef(false);
 
   useEffect(() => {
     if (!isHome) return;
@@ -31,12 +44,13 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       element: document.getElementById(id),
     }));
     let frame = 0;
+    let lastSection: SectionId | undefined | null = null;
 
     function updateActiveSection() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const threshold = Math.min(240, window.innerHeight * 0.36);
+        const threshold = Math.min(220, window.innerHeight * 0.35);
         const current = sections.findLast(
           ({ element }) =>
             element && element.getBoundingClientRect().top <= threshold,
@@ -45,18 +59,32 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
           window.scrollY > 0 &&
           window.scrollY + window.innerHeight >=
             document.documentElement.scrollHeight - 4;
-        setActive(atBottom ? navigation.at(-1)?.id : current?.id);
+        const nextSection = atBottom ? navigation.at(-1)?.id : current?.id;
+        if (lastSection !== nextSection) {
+          lastSection = nextSection;
+          setActive(nextSection);
+        }
       });
     }
 
     updateActiveSection();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
     window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("hashchange", updateActiveSection);
     return () => {
       window.removeEventListener("scroll", updateActiveSection);
       window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("hashchange", updateActiveSection);
       cancelAnimationFrame(frame);
     };
+  }, [isHome]);
+
+  useEffect(() => {
+    if (!isHome || !focusOnHome.current) return;
+    focusOnHome.current = false;
+    const section = selectedSection.current;
+    selectedSection.current = undefined;
+    if (section) focusSection(section);
   }, [isHome]);
 
   useEffect(() => {
@@ -73,15 +101,16 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       ? active === id
       : pathname.startsWith("/projects/") && id === "projects";
     const className = cn(
-      "nav-link relative inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground",
-      mobile && "w-full justify-between border-b border-line py-3 text-lg",
-      current && "text-foreground",
+      "nav-link relative inline-flex min-h-11 items-center gap-1.5 font-bold text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none",
+      mobile
+        ? "nav-link-mobile w-full justify-between rounded-control px-3 py-2.5 text-base"
+        : "nav-link-desktop rounded-control px-2.5 text-sm",
     );
     const children = (
       <>
         {label}
-        {id === "contact" && mobile && (
-          <ArrowUpRight aria-hidden="true" className="size-4" />
+        {current && mobile && (
+          <ArrowRight aria-hidden="true" className="size-4" />
         )}
       </>
     );
@@ -89,9 +118,18 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
     if (!isHome)
       return (
         <Link
+          key={id}
           href={`/#${id}`}
+          prefetch={false}
           className={className}
           aria-current={current ? "location" : undefined}
+          onNavigate={
+            mobile
+              ? () => {
+                  selectedSection.current = id;
+                }
+              : undefined
+          }
         >
           {children}
         </Link>
@@ -99,13 +137,21 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
 
     return (
       <a
+        key={id}
         href={`#${id}`}
         className={className}
         aria-current={current ? "location" : undefined}
         onClick={
           mobile
-            ? () => {
-                selectedSection.current = id;
+            ? (event) => {
+                if (
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey
+                ) {
+                  selectedSection.current = id;
+                }
               }
             : undefined
         }
@@ -116,42 +162,38 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-background/88 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-background">
       <nav
-        className="site-shell flex h-[var(--nav-height)] items-center justify-between gap-3"
+        className="site-shell flex h-[var(--nav-height)] items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]"
         aria-label="Primary navigation"
       >
         <Link
+          ref={homeLink}
           href={isHome ? "#top" : "/"}
           prefetch={false}
-          className="group flex min-h-11 min-w-0 items-center gap-3 font-extrabold tracking-tight"
-          title="Home"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold tracking-tight hover:text-accent-strong lg:justify-self-start"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-accent-wash font-mono text-[.65rem] font-medium tracking-tight text-accent-strong transition-colors group-hover:border-accent-strong"
-          >
-            {portfolio.mark}
-          </span>
+          <span className="monogram">{portfolio.mark}</span>
           <span
             className={cn(
-              "min-w-0 text-sm max-[360px]:text-xs",
-              resumeHref && "max-[374px]:sr-only",
+              "min-w-0 text-sm max-[400px]:text-xs",
+              resumeHref && "max-[359px]:sr-only",
             )}
           >
             {portfolio.name}
           </span>
+          <span className="sr-only">Home</span>
         </Link>
-        <div className="hidden items-center gap-6 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {navigation.map(({ id, label }) => (
             <div key={id}>{sectionLink(id, label)}</div>
           ))}
         </div>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 lg:justify-self-end">
           {resumeHref && (
             <Button
               asChild
-              variant="outline"
+              variant="ghost"
               className="max-sm:size-11 max-sm:px-0"
             >
               <a
@@ -165,52 +207,53 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
               </a>
             </Button>
           )}
-          <AnimatedThemeToggler />
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="lg:hidden"
-                aria-label="Open navigation"
-              >
-                <Menu aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
+          <ThemeToggle />
+          <Button
+            ref={menuButton}
+            size="icon"
+            variant="ghost"
+            className="lg:hidden"
+            aria-label="Open navigation"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onFocus={() => setMenuRequested(true)}
+            onPointerEnter={() => setMenuRequested(true)}
+            onClick={() => {
+              selectedSection.current = undefined;
+              focusOnHome.current = false;
+              setMenuRequested(true);
+              setMenuOpen(true);
+            }}
+          >
+            <Menu aria-hidden="true" />
+          </Button>
+          {menuRequested && (
+            <MobileNavigation
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              resumeHref={resumeHref}
               onCloseAutoFocus={(event) => {
+                event.preventDefault();
                 const section = selectedSection.current;
-                selectedSection.current = undefined;
                 if (section) {
-                  event.preventDefault();
-                  document
-                    .getElementById(section)
-                    ?.focus({ preventScroll: true });
+                  if (focusSection(section)) {
+                    selectedSection.current = undefined;
+                    return;
+                  }
+                  focusOnHome.current = true;
                 }
+                const trigger = menuButton.current;
+                const returnTarget = trigger?.getClientRects().length
+                  ? trigger
+                  : homeLink.current;
+                returnTarget?.focus({ preventScroll: true });
               }}
             >
-              <SheetTitle className="pr-12 text-2xl font-extrabold">
-                Navigation
-              </SheetTitle>
-              <nav className="mt-8 grid" aria-label="Mobile navigation">
-                {navigation.map(({ id, label }) => (
-                  <SheetClose key={id} asChild>
-                    {sectionLink(id, label, true)}
-                  </SheetClose>
-                ))}
-              </nav>
-              {resumeHref && (
-                <Button asChild variant="outline" className="mt-6">
-                  <a href={resumeHref} download={portfolio.resumeDownloadName}>
-                    Download Resume <Download aria-hidden="true" />
-                  </a>
-                </Button>
-              )}
-            </SheetContent>
-          </Sheet>
+              {navigation.map(({ id, label }) => sectionLink(id, label, true))}
+            </MobileNavigation>
+          )}
         </div>
       </nav>
-      <ScrollProgress />
     </header>
   );
 }

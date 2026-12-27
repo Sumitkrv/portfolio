@@ -1,32 +1,22 @@
 import { ArrowUp } from "lucide-react";
-import Link from "next/link";
+import { CurrentYear } from "@/components/layout/current-year";
 import { SocialLinks } from "@/components/layout/social-links";
 import { portfolio } from "@/data/portfolio";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-surface/55">
-      <div className="site-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5">
-        <p className="text-xs font-semibold text-muted-foreground">
-          © {portfolio.copyright} {portfolio.name}
+    <footer className="border-t border-line bg-surface">
+      <div className="site-shell flex flex-wrap items-center justify-between gap-x-5 gap-y-1 py-3.5 sm:py-4">
+        <p className="w-full text-xs font-semibold text-muted-foreground sm:w-auto">
+          © <CurrentYear initialYear={new Date().getUTCFullYear()} />{" "}
+          {portfolio.name}
         </p>
-        <nav
-          className="flex flex-wrap items-center gap-x-4 text-sm font-bold text-muted-foreground"
-          aria-label="Footer navigation"
-        >
-          <Link href="/#projects" className="py-2 hover:text-accent-strong">
-            Projects
-          </Link>
-          <Link href="/#contact" className="py-2 hover:text-accent-strong">
-            Contact
-          </Link>
-        </nav>
         <SocialLinks label="Footer social profiles" />
         <a
           href="#top"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-accent-strong"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-accent-strong max-[389px]:basis-full"
         >
-          Back to top <ArrowUp aria-hidden="true" className="size-4" />
+          Back to top <ArrowUp aria-hidden="true" className="size-3.5" />
         </a>
       </div>
     </footer>

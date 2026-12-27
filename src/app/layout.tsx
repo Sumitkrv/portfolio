@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { PageMotion } from "@/components/animations/page-motion";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -18,16 +17,8 @@ const manrope = localFont({
 });
 
 const dmMono = localFont({
-  src: [
-    {
-      path: "../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2",
-      weight: "400",
-    },
-    {
-      path: "../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2",
-      weight: "500",
-    },
-  ],
+  src: "../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2",
+  weight: "400",
   variable: "--font-dm-mono",
   adjustFontFallback: false,
   preload: false,
@@ -45,13 +36,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       suppressHydrationWarning
       className={`${manrope.variable} ${dmMono.variable}`}
     >
-      <body id="top" className="min-h-screen font-sans antialiased">
+      <body
+        id="top"
+        className="flex min-h-screen flex-col font-sans antialiased"
+      >
         <ThemeProvider>
-          <PageMotion />
           <a
             href="#main-content"
             className="sr-only z-[60] rounded-md bg-foreground px-4 py-2 font-bold text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -59,7 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Skip to content
           </a>
           <Navbar resumeHref={resumeHref} />
-          <main id="main-content" tabIndex={-1}>
+          <main id="main-content" tabIndex={-1} className="flex-1">
             {children}
           </main>
           <Footer />
