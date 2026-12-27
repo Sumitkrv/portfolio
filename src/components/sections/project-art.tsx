@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 import type { ProjectScreenshot } from "@/types/project";
 
 const imageSizes = {
-  card: "(max-width: 63.99rem) 90vw, (max-width: 79rem) 51vw, 39rem",
-  cover: "(max-width: 55.99rem) 89vw, (max-width: 79rem) 44vw, 35rem",
+  card: "(max-width: 63.99rem) 87vw, (max-width: 79rem) 51vw, 39rem",
+  cover:
+    "(max-width: 25rem) calc(100vw - 3.5rem), (max-width: 55.99rem) 86vw, (max-width: 79rem) 44vw, 35rem",
   gallery: "(max-width: 49rem) 90vw, 44rem",
 } as const;
 

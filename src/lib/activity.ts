@@ -45,3 +45,4 @@ export function isActivitySnapshot(
         )))
   );
 }
+export const recentActivityLimit = 3;

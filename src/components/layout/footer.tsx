@@ -1,4 +1,5 @@
 import { ArrowUp } from "lucide-react";
+import Link from "next/link";
 import { CurrentYear } from "@/components/layout/current-year";
 import { SocialLinks } from "@/components/layout/social-links";
 import { portfolio } from "@/data/portfolio";
@@ -12,12 +13,13 @@ export function Footer() {
           {portfolio.name}
         </p>
         <SocialLinks label="Footer social profiles" />
-        <a
+        <Link
           href="#top"
+          prefetch={false}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-accent-strong max-[389px]:basis-full"
         >
           Back to top <ArrowUp aria-hidden="true" className="size-3.5" />
-        </a>
+        </Link>
       </div>
     </footer>
   );

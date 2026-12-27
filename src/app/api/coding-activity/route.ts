@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { socialLinks } from "@/data/portfolio";
 import {
   isGitHubRepository,
+  recentActivityLimit,
   type CodingActivitySnapshot,
   type GitHubActivityEvent,
 } from "@/lib/activity";
@@ -69,7 +70,7 @@ function publicEvents(payload: unknown): GitHubActivityEvent[] | null {
   }
   return events
     .sort((left, right) => Date.parse(right.date) - Date.parse(left.date))
-    .slice(0, 3);
+    .slice(0, recentActivityLimit);
 }
 
 async function loadActivity() {

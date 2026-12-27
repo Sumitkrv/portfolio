@@ -7,7 +7,7 @@ import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
-import { portfolio, socialLinks } from "@/data/portfolio";
+import { code360Profile, portfolio, socialLinks } from "@/data/portfolio";
 import { homeTitle, pageMetadata } from "@/lib/metadata";
 import { absoluteSiteUrl, resumeHref } from "@/lib/site";
 
@@ -57,7 +57,7 @@ export default function HomePage() {
             alternateName: portfolio.institutionShort,
           },
           knowsAbout: portfolio.primarySkills,
-          sameAs: Object.values(socialLinks),
+          sameAs: [...Object.values(socialLinks), code360Profile],
         },
       },
     ],
@@ -71,7 +71,7 @@ export default function HomePage() {
       <Projects />
       <Experience />
       <Skills />
-      <About />
+      <About resumeHref={resumeHref} />
       <Coding />
       <Contact />
     </>

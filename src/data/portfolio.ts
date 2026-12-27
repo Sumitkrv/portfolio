@@ -28,6 +28,8 @@ export const socialLinks = {
   LeetCode: "https://leetcode.com/u/sumit_kumar9/",
 } as const;
 
+export const code360Profile = "https://www.naukri.com/code360/profile/sumitkrv";
+
 export const navigation = [
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },

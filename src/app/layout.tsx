@@ -16,15 +16,6 @@ const manrope = localFont({
   display: "swap",
 });
 
-const dmMono = localFont({
-  src: "../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2",
-  weight: "400",
-  variable: "--font-dm-mono",
-  adjustFontFallback: false,
-  preload: false,
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   ...(siteUrl && { metadataBase: new URL(siteUrl) }),
   title: homeTitle,
@@ -37,20 +28,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en-IN"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${manrope.variable} ${dmMono.variable}`}
+      className={manrope.variable}
     >
       <body
         id="top"
         className="flex min-h-screen flex-col font-sans antialiased"
       >
         <ThemeProvider>
-          <a
-            href="#main-content"
-            className="sr-only z-[60] rounded-md bg-foreground px-4 py-2 font-bold text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-          >
-            Skip to content
-          </a>
           <Navbar resumeHref={resumeHref} />
           <main id="main-content" tabIndex={-1} className="flex-1">
             {children}

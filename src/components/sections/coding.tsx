@@ -2,7 +2,7 @@ import { ArrowUpRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/animations/reveal";
 import { GitHubActivity } from "@/components/sections/github-activity";
 import { Button } from "@/components/ui/button";
-import { portfolio, socialLinks } from "@/data/portfolio";
+import { code360Profile, portfolio, socialLinks } from "@/data/portfolio";
 
 export function Coding() {
   const { hackathon } = portfolio;
@@ -39,15 +39,23 @@ export function Coding() {
                 <p className="mt-2 text-sm font-bold text-muted-foreground">
                   Problems solved across coding platforms
                 </p>
-                <Button asChild variant="outline" className="mt-4">
-                  <a
-                    href={socialLinks.LeetCode}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    LeetCode profile <ArrowUpRight aria-hidden="true" />
-                  </a>
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {[
+                    ["LeetCode", socialLinks.LeetCode],
+                    ["Code360", code360Profile],
+                  ].map(([name, href]) => (
+                    <Button key={name} asChild variant="outline">
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${name} profile`}
+                      >
+                        {name} <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    </Button>
+                  ))}
+                </div>
               </div>
               <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-3 sm:px-5">
                 <p className="flex min-w-0 items-center gap-2 text-sm font-bold">

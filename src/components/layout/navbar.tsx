@@ -43,6 +43,9 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       id,
       element: document.getElementById(id),
     }));
+    let positions: { id: SectionId; top: number }[] = [];
+    let threshold = 0;
+    let end = 0;
     let frame = 0;
     let lastSection: SectionId | undefined | null = null;
 
@@ -50,15 +53,11 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const threshold = Math.min(220, window.innerHeight * 0.35);
-        const current = sections.findLast(
-          ({ element }) =>
-            element && element.getBoundingClientRect().top <= threshold,
+        const scroll = window.scrollY;
+        const current = positions.findLast(
+          ({ top }) => top <= scroll + threshold,
         );
-        const atBottom =
-          window.scrollY > 0 &&
-          window.scrollY + window.innerHeight >=
-            document.documentElement.scrollHeight - 4;
+        const atBottom = scroll > 0 && scroll >= end - 4;
         const nextSection = atBottom ? navigation.at(-1)?.id : current?.id;
         if (lastSection !== nextSection) {
           lastSection = nextSection;
@@ -67,14 +66,38 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       });
     }
 
-    updateActiveSection();
+    function measureSections() {
+      const scroll = window.scrollY;
+      positions = sections.flatMap(({ id, element }) =>
+        element
+          ? [{ id, top: element.getBoundingClientRect().top + scroll }]
+          : [],
+      );
+      threshold = Math.max(
+        (homeLink.current?.closest("header")?.offsetHeight ?? 60) + 20,
+        Math.min(220, window.innerHeight * 0.35),
+      );
+      end = document.documentElement.scrollHeight - window.innerHeight;
+      updateActiveSection();
+    }
+
+    const resize =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(measureSections)
+        : undefined;
+    resize?.observe(document.body);
+    for (const { element } of sections) {
+      if (element) resize?.observe(element);
+    }
+    measureSections();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("resize", measureSections);
     window.addEventListener("hashchange", updateActiveSection);
     return () => {
       window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("resize", measureSections);
       window.removeEventListener("hashchange", updateActiveSection);
+      resize?.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [isHome]);
@@ -115,54 +138,40 @@ export function Navbar({ resumeHref }: { resumeHref?: string }) {
       </>
     );
 
-    if (!isHome)
-      return (
-        <Link
-          key={id}
-          href={`/#${id}`}
-          prefetch={false}
-          className={className}
-          aria-current={current ? "location" : undefined}
-          onNavigate={
-            mobile
-              ? () => {
-                  selectedSection.current = id;
-                }
-              : undefined
-          }
-        >
-          {children}
-        </Link>
-      );
-
     return (
-      <a
+      <Link
         key={id}
-        href={`#${id}`}
+        href={isHome ? `#${id}` : `/#${id}`}
+        prefetch={false}
         className={className}
         aria-current={current ? "location" : undefined}
-        onClick={
+        onNavigate={
           mobile
-            ? (event) => {
-                if (
-                  !event.metaKey &&
-                  !event.ctrlKey &&
-                  !event.shiftKey &&
-                  !event.altKey
-                ) {
-                  selectedSection.current = id;
-                }
+            ? () => {
+                selectedSection.current = id;
               }
             : undefined
         }
       >
         {children}
-      </a>
+      </Link>
     );
   }
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-background">
+      <Link
+        href="#main-content"
+        prefetch={false}
+        onNavigate={() =>
+          document
+            .getElementById("main-content")
+            ?.focus({ preventScroll: true })
+        }
+        className="sr-only z-[60] rounded-md bg-foreground px-4 py-2 font-bold text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </Link>
       <nav
         className="site-shell flex h-[var(--nav-height)] items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]"
         aria-label="Primary navigation"

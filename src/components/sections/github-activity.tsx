@@ -4,6 +4,7 @@ import { ArrowUpRight, GitBranch } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   isActivitySnapshot,
+  recentActivityLimit,
   type CodingActivitySnapshot,
 } from "@/lib/activity";
 
@@ -73,7 +74,8 @@ export function GitHubActivity({ profile }: { profile: string }) {
   }, []);
 
   const repositories = activity?.repositories;
-  const events = activity?.events;
+  const events = activity?.events?.slice(0, recentActivityLimit);
+  const eventCount = events?.length ?? 0;
 
   return (
     <article
@@ -99,7 +101,7 @@ export function GitHubActivity({ profile }: { profile: string }) {
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </a>
       </div>
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-y border-line bg-muted/50 px-4 sm:px-5">
+      <div className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-y border-line bg-muted/50 px-4 sm:px-5">
         <a
           href={`${profile}?tab=repositories`}
           target="_blank"
@@ -116,46 +118,53 @@ export function GitHubActivity({ profile }: { profile: string }) {
           </p>
         )}
       </div>
-      <div className="min-h-48 px-4 pt-3 pb-2 sm:px-5 lg:min-h-44">
-        <h4 className="mb-1 text-sm font-extrabold">Recent public events</h4>
-        {events?.length ? (
-          <ul role="list" className="divide-y divide-line">
-            {events.map(({ id, action, repository, date }) => (
-              <li
-                key={id}
-                className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs"
-              >
-                <div className="min-w-0 leading-snug">
-                  <span className="mr-1.5 text-muted-foreground">{action}</span>
+      <div className="px-4 pt-3 pb-2 sm:px-5">
+        <h4 className="mb-2 text-sm font-extrabold">Recent public events</h4>
+        <div className="min-h-36">
+          <p
+            role="status"
+            className={eventCount ? "sr-only" : "text-sm text-muted-foreground"}
+          >
+            {eventCount
+              ? `Loaded ${eventCount} recent GitHub events.`
+              : events
+                ? "No recent coding events in the public feed."
+                : activity
+                  ? "The recent activity feed is currently unavailable."
+                  : loading
+                    ? "Loading GitHub activity…"
+                    : "Browse recent activity on my GitHub profile."}
+          </p>
+          {eventCount > 0 && (
+            <ul role="list">
+              {events?.map(({ id, action, repository, date }) => (
+                <li
+                  key={id}
+                  className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line text-xs last:border-b-0"
+                >
                   <a
                     href={`https://github.com/${repository}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold wrap-anywhere underline-offset-3 hover:text-accent-strong hover:underline"
+                    title={repository}
+                    className="flex min-h-11 min-w-0 flex-col justify-center leading-tight underline-offset-3 hover:text-accent-strong hover:underline"
                   >
-                    {repository}
+                    <span className="truncate text-muted-foreground">
+                      {action}
+                    </span>
+                    <span className="truncate font-bold">{repository}</span>
                   </a>
-                </div>
-                <time
-                  className="shrink-0 text-muted-foreground"
-                  dateTime={date}
-                >
-                  {dateFormatter.format(new Date(date))}
-                </time>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p role="status" className="mt-2 text-sm text-muted-foreground">
-            {events
-              ? "No recent coding events in the public feed."
-              : activity
-                ? "The recent activity feed is currently unavailable."
-                : loading
-                  ? "Loading GitHub activity…"
-                  : "Browse recent activity on my GitHub profile."}
-          </p>
-        )}
+                  <time
+                    className="text-right whitespace-nowrap text-muted-foreground"
+                    dateTime={date}
+                  >
+                    {dateFormatter.format(new Date(date))}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </article>
   );

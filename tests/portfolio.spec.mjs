@@ -145,7 +145,7 @@ test("mobile menu focus, persistent theme, and resume view and download", async 
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 
   const resume = page.getByRole("link", {
-    name: "View resume (PDF)",
+    name: "View résumé PDF",
     exact: true,
   });
   await expect(resume).toHaveAttribute("href", "/resume.pdf");
@@ -213,6 +213,94 @@ test("mobile navigation focuses the destination after changing pages", async ({
   await expect(page).toHaveURL(/\/#contact$/);
   await expect(dialog).toBeHidden();
   await expect(page.locator("#contact")).toBeFocused();
+});
+
+test("Back restores the homepage section, its scroll position and active link", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  const aboutLink = nav.getByRole("link", { name: "About", exact: true });
+  await aboutLink.click();
+  await expect(page).toHaveURL(/\/#about$/);
+  await expect(aboutLink).toHaveAttribute("aria-current", "location");
+  const offset = await page.evaluate(() => scrollY);
+  await page
+    .locator("#about")
+    .getByRole("link", { name: "Watch Party" })
+    .click();
+  await expect(page).toHaveURL(/\/projects\/watch-party$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#about$/);
+  await expect(page.locator("#about-heading")).toBeInViewport();
+  await expect(aboutLink).toHaveAttribute("aria-current", "location");
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - offset))
+    .toBeLessThan(4);
+});
+
+test("the skip link moves keyboard focus to the main content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("delayed GitHub results keep the contact section stationary at 320px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  let releaseResponse;
+  const waiting = new Promise((resolve) => {
+    releaseResponse = resolve;
+  });
+  await page.route("**/api/coding-activity", async (route) => {
+    await waiting;
+    await route.fulfill({
+      json: {
+        repositories: 3,
+        events: [1, 2, 3].map((id) => ({
+          id: String(id),
+          action: "Pull request activity",
+          repository: `test-repository-owner/a-long-repository-name-that-needs-ellipsis-at-mobile-widths-${id}`,
+          date: "2026-12-26T12:00:00.000Z",
+        })),
+      },
+    });
+  });
+  try {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("#coding").scrollIntoViewIfNeeded();
+    await expect(page.getByText("Loading GitHub activity…")).toBeVisible();
+    const contactTop = () =>
+      page
+        .locator("#contact")
+        .evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+    const before = await contactTop();
+    releaseResponse();
+    await expect(
+      page.getByText("Pull request activity", { exact: true }),
+    ).toHaveCount(3);
+    expect(Math.abs((await contactTop()) - before)).toBeLessThan(1);
+    await expect(
+      page.getByRole("link", { name: "Code360 profile" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.naukri.com/code360/profile/sumitkrv",
+    );
+  } finally {
+    releaseResponse();
+  }
 });
 
 test("coding activity has loading and failure states plus static evidence", async ({

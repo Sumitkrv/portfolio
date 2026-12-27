@@ -137,9 +137,9 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
                 size="large"
                 variant={resumeHref ? "outline" : "default"}
               >
-                <a href="#projects">
+                <Link href="#projects" prefetch={false}>
                   View Projects <ArrowDown aria-hidden="true" />
-                </a>
+                </Link>
               </Button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 sm:gap-x-5">
@@ -150,23 +150,15 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
               >
                 <Mail className="size-3.5" aria-hidden="true" /> Email
               </a>
-              {resumeHref && (
-                <a
-                  href={resumeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View resume (PDF)"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-accent-strong sm:text-sm"
-                >
-                  View resume{" "}
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-              )}
             </div>
           </Reveal>
           <ul role="list" aria-label="Career highlights" className="hero-proof">
             <li>
-              <a href="#coding" className="group hero-proof-link">
+              <Link
+                href="#coding"
+                prefetch={false}
+                className="group hero-proof-link"
+              >
                 <CodeXml
                   aria-hidden="true"
                   className="size-4 shrink-0 text-accent-strong"
@@ -183,10 +175,14 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
                   aria-hidden="true"
                   className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground group-hover:text-accent-strong sm:block"
                 />
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#experience" className="group hero-proof-link">
+              <Link
+                href="#experience"
+                prefetch={false}
+                className="group hero-proof-link"
+              >
                 <BriefcaseBusiness
                   aria-hidden="true"
                   className="size-4 shrink-0 text-accent-strong"
@@ -203,7 +199,7 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
                   aria-hidden="true"
                   className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground group-hover:text-accent-strong sm:block"
                 />
-              </a>
+              </Link>
             </li>
           </ul>
         </div>

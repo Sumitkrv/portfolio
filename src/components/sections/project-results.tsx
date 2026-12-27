@@ -14,7 +14,7 @@ export function ClassificationResults({
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
           {comparison.description}
         </p>
-        <table className="case-table mt-3">
+        <table className="case-table case-table-comparison mt-3">
           <caption className="sr-only">Accuracy by classifier</caption>
           <thead>
             <tr>

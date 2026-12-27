@@ -172,11 +172,11 @@ export const projects: readonly Project[] = [
     title: "AI Heart Disease Predictor",
     category: "Applied machine learning",
     description:
-      "A Python project that compares six heart disease classifiers and runs a saved model in a Streamlit interface.",
+      "A Python project with six offline classifier comparisons and a local Streamlit prototype for saved-model inference.",
     cardFocus:
       "Six classifiers evaluated on one stratified holdout, with a separate form-to-prediction workflow.",
     overview:
-      "The notebooks explore a binary classification task on tabular data. The Streamlit prototype accepts form inputs, aligns them to a saved feature list, and displays a model score and risk band.",
+      "The notebooks explore binary classification on tabular data. The local Streamlit prototype accepts form inputs, aligns them to a saved feature list, and displays a model score and risk band. There is no hosted inference demo.",
     problem:
       "Comparing classifiers requires the same evaluation split and preprocessing fitted on training data. A notebook alone also makes the model difficult to explore through example inputs.",
     solution:

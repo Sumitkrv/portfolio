@@ -69,16 +69,25 @@ export function ProjectCaseStudy({
   const [cover, ...screenshots] = project.screenshots;
   const sections = [
     { id: "overview", label: "Overview" },
-    { id: "architecture", label: "Architecture" },
-    { id: "implementation", label: "Implementation" },
     ...(contributions
       ? [{ id: "contributions", label: "My contributions" }]
       : []),
+    { id: "architecture", label: "Architecture" },
+    { id: "implementation", label: "Implementation" },
     { id: "challenges", label: "Engineering challenges" },
     ...(screenshots.length
       ? [{ id: "screenshots", label: "Screenshots" }]
       : []),
-    ...(results ? [{ id: "results", label: "Results" }] : []),
+    ...(results
+      ? [
+          {
+            id: "results",
+            label: results.classification
+              ? "Offline results"
+              : "Testing evidence",
+          },
+        ]
+      : []),
     { id: "limitations", label: "Limitations" },
   ];
 
@@ -122,7 +131,9 @@ export function ProjectCaseStudy({
             <ul role="list" className="case-toc mt-2">
               {sections.map(({ id, label }) => (
                 <li key={id}>
-                  <a href={`#${id}`}>{label}</a>
+                  <Link href={`#${id}`} prefetch={false}>
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -151,6 +162,29 @@ export function ProjectCaseStudy({
               ))}
             </ul>
           </CaseStudySection>
+
+          {contributions && (
+            <CaseStudySection
+              id="contributions"
+              title="My individual contributions"
+            >
+              <ul role="list" className="case-prose feature-list space-y-2">
+                {contributions.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <SourceLink {...contributions.source} />
+              {project.credit && (
+                <p className="case-prose mt-1">
+                  Project documentation credit{" "}
+                  <SourceLink
+                    label={project.credit.name}
+                    url={project.credit.url}
+                  />
+                </p>
+              )}
+            </CaseStudySection>
+          )}
 
           <CaseStudySection id="architecture" title={architecture.title}>
             <p className="case-prose">{architecture.description}</p>
@@ -186,29 +220,6 @@ export function ProjectCaseStudy({
             {research?.source && <SourceLink {...research.source} />}
           </CaseStudySection>
 
-          {contributions && (
-            <CaseStudySection
-              id="contributions"
-              title="My individual contributions"
-            >
-              <ul role="list" className="case-prose feature-list space-y-2">
-                {contributions.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <SourceLink {...contributions.source} />
-              {project.credit && (
-                <p className="case-prose mt-1">
-                  Project documentation credit{" "}
-                  <SourceLink
-                    label={project.credit.name}
-                    url={project.credit.url}
-                  />
-                </p>
-              )}
-            </CaseStudySection>
-          )}
-
           <CaseStudySection
             id="challenges"
             title="Engineering challenges and solutions"
@@ -234,7 +245,14 @@ export function ProjectCaseStudy({
           )}
 
           {results && (
-            <CaseStudySection id="results" title="Verified results">
+            <CaseStudySection
+              id="results"
+              title={
+                results.classification
+                  ? "Offline model evaluation"
+                  : "Testing evidence"
+              }
+            >
               <p className="case-prose">{results.description}</p>
               {results.checks && <ExplanationList items={results.checks} />}
               {results.classification && (

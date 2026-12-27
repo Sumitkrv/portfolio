@@ -64,7 +64,8 @@
   --color-accent-wash: var(--accent-wash);
   --color-destructive: var(--destructive);
   --font-sans: var(--font-manrope), Arial, sans-serif;
-  --font-mono: var(--font-dm-mono), monospace;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius-control: var(--control-radius);
   --radius-panel: var(--panel-radius);
 }
@@ -197,6 +198,22 @@
   font-size: clamp(2.75rem, 7.15vw, 5.55rem);
   letter-spacing: -0.075em;
   line-height: 0.98;
+}
+
+@media (max-width: 27rem) {
+  .hero-title {
+    letter-spacing: -0.06em;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 34rem) {
+  :root {
+    --nav-height: 3.25rem;
+  }
+
+  .hero-layout {
+    padding-block: 1.5rem;
+  }
 }
 
 .hero-proof {
@@ -573,6 +590,7 @@
 
 .case-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   color: var(--muted-foreground);
   font-size: 0.8125rem;
@@ -582,11 +600,20 @@
 .case-table :is(th, td) {
   padding: 0.5rem 0.25rem;
   border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
 
 .case-table thead th {
   color: var(--foreground);
   font-weight: 800;
+}
+
+.case-table-comparison th:last-child {
+  width: clamp(4.5rem, 28%, 8rem);
+}
+
+.case-table td {
+  white-space: nowrap;
 }
 
 .feature-list li {
